@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Interaktif Biologi - SMA X</title>
+    <style>
+        :root {
+            --dark-navy: #0b132b;
+            --metallic-blue: #1c2541;
+            --light-blue: #e2e8f0;
+            --content-bg: #f8fafc;
+            --accent-blue: #3a86ff;
+            --accent-hover: #00b4d8;
+            --text-dark: #1e293b;
+            --text-light: #ffffff;
+            --success-color: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-navy);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Container dengan simulasi rasio 16:9 */
+        .mockup-container {
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background-color: var(--metallic-blue);
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Header Aplikasi */
+        .app-header {
+            background-color: rgba(11, 19, 43, 0.8);
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--accent-blue);
+            color: var(--text-light);
+        }
+
+        .app-title h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .app-meta {
+            text-align: right;
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* Main Workspace Terbagi 2 (Kiri & Kanan) */
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* SEPARUH KIRI: Menu Navigasi & Konten Tab */
+        .left-half {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            background-color: rgba(28, 37, 65, 0.5);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .tab-navigation {
+            display: flex;
+            background-color: rgba(11, 19, 43, 0.5);
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-light);
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--text-light);
+            background-color: var(--metallic-blue);
+            border-bottom: 3px solid var(--accent-blue);
+        }
+
+        .tab-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: var(--light-blue);
+        }
+
+        .tab-panel {
+            display: none;
+            height: 100%;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .content-card {
+            background-color: var(--content-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        /* Justify format teks */
+        .justified-text {
+            text-align: justify;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        /* Accordion Style untuk Uraian Materi */
+        .accordion-item {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            background-color: #ffffff;
+        }
+
+        .accordion-header {
+            width: 100%;
+            padding: 12px 15px;
+            background-color: #f1f5f9;
+            border: none;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--metallic-blue);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .accordion-header:hover {
+            background-color: #e2e8f0;
+        }
+
+        .accordion-header::after {
+            content: '▼';
+            font-size: 0.7rem;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-item.open .accordion-header::after {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            background-color: #ffffff;
+        }
+
+        .accordion-body {
+            padding: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        /* Evaluasi Quiz Style */
+        .quiz-scroll-container {
+            max-height: 80%;
+            overflow-y: auto;
+            padding-right: 5px;
+            margin-bottom: 15px;
+        }
+
+        .question-block {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .option-container {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px 12px;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.2s;
+        }
+
+        .option-label:hover {
+            background-color: #f1f5f9;
+        }
+
+        .option-label input {
+            margin-top: 3px;
+        }
+
+        .quiz-action-area {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 10px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-reset {
+            background-color: #64748b;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background-color: #475569;
+        }
+
+        .score-display {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #d1fae5;
+            border: 1px solid #10b981;
+            color: #065f46;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* SEPARUH KANAN: Embed Simulasi 3D/AR Assemblr */
+        .right-half {
+            width: 50%;
+            height: 100%;
+            background-color: #000000;
+            position: relative;
+        }
+
+        .iframe-container {
+            width: 100%;
+            height: 100%;
+        }
+
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Kustomisasi scrollbar untuk kenyamanan baca */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0,0,0,0.2);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0,0,0,0.3);
+        }
+
+        /* Responsivitas Layar HP */
+        @media (max-width: 900px) {
+            .mockup-container {
+                aspect-ratio: auto;
+                height: auto;
+            }
+            .main-content {
+                flex-direction: column;
+            }
+            .left-half, .right-half {
+                width: 100%;
+            }
+            .right-half {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mockup-container">
+        <header class="app-header">
+            <div class="app-title">
+                <h1>Media Pembelajaran Interaktif: Struktur Organ Vegetatif Tumbuhan</h1>
+            </div>
+            <div class="app-meta">
+                <strong>Penyusun:</strong> Ayu Devi, S. Pd<br>
+                <span>SMA X — Kelas X (Fase E)</span>
+            </div>
+        </header>
+
+        <main class="main-content">
+            
+            <section class="left-half">
+                <nav class="tab-navigation">
+                    <button class="tab-btn active" onclick="switchTab('tujuan')">Tujuan</button>
+                    <button class="tab-btn" onclick="switchTab('materi')">Materi</button>
+                    <button class="tab-btn" onclick="switchTab('evaluasi')">Evaluasi</button>
+                </nav>
+
+                <div class="tab-container">
+                    <div id="tujuan" class="tab-panel active">
+                        <div class="content-card">
+                            <h2 style="margin-bottom: 15px; font-size: 1.2rem; color: var(--metallic-blue);">Tujuan Pembelajaran</h2>
+                            <p class="justified-text">
+                                Melalui pengamatan model visual interaktif, peserta didik mampu menganalisis keterkaitan antara struktur morfologi jaringan organ vegetatif dengan optimalisasi fungsinya pada proses pertumbuhan dan perkembangan tumbuhan secara kritis, mandiri, dan kontekstual sesuai dengan karakteristik lingkungan sekitarnya.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="materi" class="tab-panel">
+                        <div class="content-card">
+                            <h2 style="margin-bottom: 15px; font-size: 1.2rem; color: var(--metallic-blue);">Morfologi Organ Tumbuhan</h2>
+                            
+                            <div class="accordion-item">
+                                <button class="accordion-header" onclick="toggleAccordion(this)">1. Biji (Semen)</button>
+                                <div class="accordion-content">
+                                    <div class="accordion-body justified-text">
+                                        Biji merupakan struktur sisa bakal biji yang telah mengalami proses pembuahan dan berfungsi sebagai alat reproduksi serta persebaran utama pada tumbuhan berbiji. Di dalam struktur biji, terdapat embrio yang dilindungi oleh kulit biji (testa) serta dilengkapi dengan cadangan makanan berupa endosperma atau kotiledon untuk menyokong fase awal perkecambahan sebelum organ fotosintetik terbentuk sempurna.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <button class="accordion-header" onclick="toggleAccordion(this)">2. Akar (Radix)</button>
+                                <div class="accordion-content">
+                                    <div class="accordion-body justified-text">
+                                        Akar merupakan organ vegetatif bawah tanah yang berfungsi utama untuk memperkokoh berdirinya struktur tumbuhan di atas media tanam serta menyerap air dan garam mineral dari dalam tanah. Modifikasi anatomi berupa rambut-rambut akar secara signifikan memperluas bidang permukaan penyerapan, sementara keberadaan tudung akar (kaliptra) berfungsi protektif melindungi titik meristem apikal dari kerusakan mekanis saat menembus lapisan tanah.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <button class="accordion-header" onclick="toggleAccordion(this)">3. Daun (Folium)</button>
+                                <div class="accordion-content">
+                                    <div class="accordion-body justified-text">
+                                        Daun merupakan organ lateral yang umumnya berbentuk pipih melebar dan kaya akan klorofil, menjadikannya situs utama berlangsungnya konversi energi melalui proses fotosintesis. Selain memproduksi senyawa organik, struktur anatomi daun dimodifikasi khusus dengan keberadaan stomata untuk memfasilitasi pertukaran gas respiratori serta mengontrol laju transpirasi air demi menjaga homeostasis tanaman.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <button class="accordion-header" onclick="toggleAccordion(this)">4. Batang (Caulis)</button>
+                                <div class="accordion-content">
+                                    <div class="accordion-body justified-text">
+                                        Batang berfungsi sebagai sumbu aksial utama tumbuhan yang menyokong berdirinya tajuk, daun, bunga, serta buah agar mendapatkan paparan cahaya matahari yang optimal. Di dalam batang, terdapat anyaman berkas pembuluh vaskular kontinu yang terdiri atas xilem untuk mengangkut air dari akar ke atas, serta floem untuk mendistribusikan hasil asimilasi fotosintesis dari daun ke seluruh jaringan tumbuhan.
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div id="evaluasi" class="tab-panel">
+                        <div class="content-card">
+                            <h2 style="margin-bottom: 12px; font-size: 1.2rem; color: var(--metallic-blue);">Uji Kompetensi Mandiri</h2>
+                            
+                            <form id="quizForm">
+                                <div class="quiz-scroll-container">
+                                    <div class="question-block">
+                                        <p class="question-text">1. Struktur biji yang berfungsi memberikan suplai makanan utama bagi embrio tanaman monokotil saat perkecambahan adalah...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q1" value="A"> A. Plumula</label>
+                                            <label class="option-label"><input type="radio" name="q1" value="B"> B. Endosperma</label>
+                                            <label class="option-label"><input type="radio" name="q1" value="C"> C. Radikula</label>
+                                            <label class="option-label"><input type="radio" name="q1" value="D"> D. Testa</label>
+                                            <label class="option-label"><input type="radio" name="q1" value="E"> E. Kaliptra</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">2. Bagian akar yang berfungsi aktif melakukan pembelahan sel guna menambah panjang zona akar adalah...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q2" value="A"> A. Zona diferensiasi</label>
+                                            <label class="option-label"><input type="radio" name="q2" value="B"> B. Kaliptra</label>
+                                            <label class="option-label"><input type="radio" name="q2" value="C"> C. Meristem apikal</label>
+                                            <label class="option-label"><input type="radio" name="q2" value="D"> D. Rambut akar</label>
+                                            <label class="option-label"><input type="radio" name="q2" value="E"> E. Korteks</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">3. Rambut akar pada tumbuhan merupakan hasil diferensiasi dan spesialisasi dari jaringan...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q3" value="A"> A. Epidermis</label>
+                                            <label class="option-label"><input type="radio" name="q3" value="B"> B. Korteks</label>
+                                            <label class="option-label"><input type="radio" name="q3" value="C"> C. Endodermis</label>
+                                            <label class="option-label"><input type="radio" name="q3" value="D"> D. Perisikel</label>
+                                            <label class="option-label"><input type="radio" name="q3" value="E"> E. Silinder pusat</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">4. Jaringan parenkim pada daun yang memiliki karakteristik sel rapat, tegak, dan mengandung banyak kloroplas adalah...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q4" value="A"> A. Parenkim spons</label>
+                                            <label class="option-label"><input type="radio" name="q4" value="B"> B. Parenkim palisade</label>
+                                            <label class="option-label"><input type="radio" name="q4" value="C"> C. Epidermis atas</label>
+                                            <label class="option-label"><input type="radio" name="q4" value="D"> D. Jaringan kolenkim</label>
+                                            <label class="option-label"><input type="radio" name="q4" value="E"> E. Berkas pengangkut</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">5. Struktur pada permukaan daun yang memfasilitasi regulasi keluar masuknya gas karbondioksida dan oksigen dinamakan...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q5" value="A"> A. Trikoma</label>
+                                            <label class="option-label"><input type="radio" name="q5" value="B"> B. Kutikula</label>
+                                            <label class="option-label"><input type="radio" name="q5" value="C"> C. Lentisel</label>
+                                            <label class="option-label"><input type="radio" name="q5" value="D"> D. Stomata</label>
+                                            <label class="option-label"><input type="radio" name="q5" value="E"> E. Mesofil</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">6. Berkas pembuluh yang bertanggung jawab mengalirkan air jenuh mineral dari akar menuju organ daun adalah...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q6" value="A"> A. Xilem</label>
+                                            <label class="option-label"><input type="radio" name="q6" value="B"> B. Floem</label>
+                                            <label class="option-label"><input type="radio" name="q6" value="C"> C. Kambium</label>
+                                            <label class="option-label"><input type="radio" name="q6" value="D"> D. Korteks</label>
+                                            <label class="option-label"><input type="radio" name="q6" value="E"> E. Perisikel</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">7. Pertumbuhan sekunder yang menyebabkan diameter batang dikotil membesar digerakkan oleh aktivitas...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q7" value="A"> A. Meristem apikal ujung</label>
+                                            <label class="option-label"><input type="radio" name="q7" value="B"> B. Kambium intravaskuler</label>
+                                            <label class="option-label"><input type="radio" name="q7" value="C"> C. Parenkim korteks</label>
+                                            <label class="option-label"><input type="radio" name="q7" value="D"> D. Jaringan epidermis</label>
+                                            <label class="option-label"><input type="radio" name="q7" value="E"> E. Meristem interkalar</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">8. Struktur biji yang merupakan calon akar vegetatif dan akan menembus kulit biji saat awal proses perkecambahan disebut...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q8" value="A"> A. Radikula</label>
+                                            <label class="option-label"><input type="radio" name="q8" value="B"> B. Plumula</label>
+                                            <label class="option-label"><input type="radio" name="q8" value="C"> C. Kotiledon</label>
+                                            <label class="option-label"><input type="radio" name="q8" value="D"> D. Kaulikulus</label>
+                                            <label class="option-label"><input type="radio" name="q8" value="E"> E. Alur mikrofil</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">9. Lapisan lilin hidrofobik pada permukaan luar epidermis daun yang berfungsi meminimalkan transpirasi berlebih dinamakan...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q9" value="A"> A. Stomata</label>
+                                            <label class="option-label"><input type="radio" name="q9" value="B"> B. Trikomata</label>
+                                            <label class="option-label"><input type="radio" name="q9" value="C"> C. Kutikula</label>
+                                            <label class="option-label"><input type="radio" name="q9" value="D"> D. Mesofil</label>
+                                            <label class="option-label"><input type="radio" name="q9" value="E"> E. Lentisel</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="question-block">
+                                        <p class="question-text">10. Distribusi translokasi hasil fotosintesis dari daun ke seluruh kompartemen simpanan energi dilakukan melalui jalinan sel...</p>
+                                        <div class="option-container">
+                                            <label class="option-label"><input type="radio" name="q10" value="A"> A. Trakeid xilem</label>
+                                            <label class="option-label"><input type="radio" name="q10" value="B"> B. Floem</label>
+                                            <label class="option-label"><input type="radio" name="q10" value="C"> C. Kambium gabus</label>
+                                            <label class="option-label"><input type="radio" name="q10" value="D"> D. Sel parenkim empulur</label>
+                                            <label class="option-label"><input type="radio" name="q10" value="E"> E. Sklerenkim serat</label>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="quiz-action-area">
+                                    <button type="button" class="btn btn-submit" onclick="calculateScore()">Kirim Jawaban</button>
+                                    <button type="button" class="btn btn-reset" onclick="resetQuiz()">Ulangi Evaluasi</button>
+                                </div>
+                            </form>
+
+                            <div id="scoreResult" class="score-display"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="right-half">
+                <div class="iframe-container">
+                    <iframe src="https://asblr.com/xFQ7q5" allowfullscreen class="assemblr-iframe" title="Simulasi 3D/AR Organ Tumbuhan"></iframe>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // Kunci Jawaban Benar
+        const correctAnswers = {
+            q1: 'B',
+            q2: 'C',
+            q3: 'A',
+            q4: 'B',
+            q5: 'D',
+            q6: 'A',
+            q7: 'B',
+            q8: 'A',
+            q9: 'C',
+            q10: 'B'
+        };
+
+        // Fungsi Perpindahan Tab Menu Kiri
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(panel => {
+                panel.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Fungsi Mekanisme Accordion Uraian Materi
+        function toggleAccordion(element) {
+            const item = element.parentElement;
+            const content = element.nextElementSibling;
+            
+            if (item.classList.contains('open')) {
+                content.style.maxHeight = null;
+                item.classList.remove('open');
+            } else {
+                // Tutup accordion lain yang mungkin sedang terbuka agar rapi
+                document.querySelectorAll('.accordion-item').forEach(el => {
+                    el.classList.remove('open');
+                    el.querySelector('.accordion-content').style.maxHeight = null;
+                });
+                
+                content.style.maxHeight = content.scrollHeight + "px";
+                item.classList.add('open');
+            }
+        }
+
+        // Fungsi Kalkulasi Penilaian Otomatis
+        function calculateScore() {
+            const form = document.getElementById('quizForm');
+            let answeredCount = 0;
+            let correctCount = 0;
+            const totalQuestions = 10;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selected = form.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    answeredCount++;
+                    if (selected.value === correctAnswers[`q${i}`]) {
+                        correctCount++;
+                    }
+                }
+            }
+
+            if (answeredCount < totalQuestions) {
+                alert(`Anda baru menjawab ${answeredCount} dari ${totalQuestions} soal. Harap selesaikan seluruh soal sebelum mengirim jawaban.`);
+                return;
+            }
+
+            const finalScore = (correctCount / totalQuestions) * 100;
+            const displayDiv = document.getElementById('scoreResult');
+            displayDiv.style.display = 'block';
+            displayDiv.innerHTML = `Evaluasi Selesai!<br>Skor Anda: ${finalScore} / 100 (${correctCount} Benar, ${totalQuestions - correctCount} Salah)`;
+            
+            // Otomatis menggeser scroll ke bagian bawah untuk melihat hasil
+            displayDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Fungsi Ulangi Evaluasi (Reset)
+        function resetQuiz() {
+            document.getElementById('quizForm').reset();
+            const displayDiv = document.getElementById('scoreResult');
+            displayDiv.style.display = 'none';
+            displayDiv.innerHTML = '';
+            alert('Evaluasi telah direset. Silakan coba lagi!');
+        }
+    </script>
+</body>
+</html>
